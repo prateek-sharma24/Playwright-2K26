@@ -14,5 +14,7 @@ async function multiUserTest(){
     console.log("Viewer: on login page");
 
     await adminContext.close();
-    await 
+    await viewerContext.close();
+    await browser.close();
 }
+multiUserTest();
