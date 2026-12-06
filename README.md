@@ -1,6 +1,6 @@
 # Playwright 2K26
 
-A learning project for practicing browser automation with Playwright and TypeScript.
+A learning project for practicing browser automation with Playwright and TypeScript. The examples cover basic tests, test annotations, browser contexts, codegen-style interactions, and locator/navigation options.
 
 ## Setup
 
@@ -11,37 +11,43 @@ npm install
 npx playwright install chromium
 ```
 
-## Running the tests
+## Running tests
 
-The Playwright Test configuration is in `playwright.config.ts`. It discovers tests under `tests/`, uses Chromium with a desktop Chrome device profile, and writes an HTML report.
+Playwright is configured in `playwright.config.ts` to discover tests under `tests/`. The configured project uses Chromium with a desktop Chrome device profile, runs tests in parallel, and generates an HTML report. Browsers run headless by default.
 
 ```bash
-# Run all discovered Playwright tests (headless by default)
+# Run discovered tests
 npx playwright test
 
-# Run one spec
+# Run a specific test file
 npx playwright test tests/01_Playwright_Basics/01_example.spec.ts
-npx playwright test tests/01_Playwright_Basics/04_tta-verify.spec.ts
+npx playwright test tests/05_Locator_Commands/10_TC_Navigate.spec.ts
 
-# Show the browser while tests run
+# Show the browser
 npx playwright test --headed
 
-# See discovered tests without running them
+# List discovered tests without running them
 npx playwright test --list
 
 # Open the HTML report after a run
 npx playwright show-report
 ```
 
-The browser is headless by default. Use `--headed` to show it for a run, or set `use.headless` to `false` in `playwright.config.ts` to make headed mode the default.
+**Focused-test note:** `tests/02_Test_Anotations/06_TTA_Anotations.spec.ts` currently contains `test.only(...)`. This intentionally focuses execution on that test, so other tests are skipped when running the suite. Remove `.only` (use `test(...)`) to run the full suite. CI is configured to fail if a `.only` remains.
 
-## Examples covered so far
+## Examples
 
 | File | Concepts |
 | --- | --- |
-| `tests/01_Playwright_Basics/01_example.spec.ts` | Playwright Test's `test` and `expect`, the `page` fixture, navigation with `page.goto()`, and a title assertion with `toHaveTitle()`. |
-| `tests/01_Playwright_Basics/02_multiple_context.ts` | Launching Chromium in headed mode, creating separate browser contexts and pages for independent Admin and Viewer sessions, and navigating both to a login page. This example is currently unfinished: it ends with an incomplete `await` and does not close all resources, so it is not runnable yet. |
-| `tests/01_Playwright_Basics/03_normal_pw.ts` | Using Playwright's browser API directly: launch Chromium, create a browser context and page, navigate, read the page title, and close the page, context, and browser. |
-| `tests/01_Playwright_Basics/04_tta-verify.spec.ts` | Using the Playwright Test `page` fixture to navigate to `https://sdet.live`. This currently checks navigation only; it has no explicit assertion. |
+| `tests/01_Playwright_Basics/01_example.spec.ts` | Playwright Test fixtures, navigation, and a page-title assertion. |
+| `tests/01_Playwright_Basics/02_multiple_context.ts` | Launching Chromium in headed mode and using separate Admin and Viewer browser contexts. This standalone example closes both contexts and the browser. |
+| `tests/01_Playwright_Basics/03_normal_pw.ts` | Using the Playwright browser API to launch Chromium, create a context and page, navigate, and close resources. |
+| `tests/01_Playwright_Basics/04_tta-verify.spec.ts` | Navigating to the Testing Academy site with the `page` fixture. |
+| `tests/02_Test_Anotations/06_TTA_Anotations.spec.ts` | `test.skip`, `test.only`, `test.fail`, `test.fixme`, and `test.slow` annotations. |
+| `tests/02_Test_Anotations/07_TTA_Describe.spec.ts` | Grouping related tests with `test.describe`, plus skipped and fixme tests. |
+| `tests/03_Playwright_Codegen/05_TTA_Cart_Codegen.spec.ts` | Recorded-style interactions with the Testing Academy cart login form. |
+| `tests/04_BCP_Browser_Context_Page/08_BCP_Example.spec.ts` | Launching Chromium and creating a browser context and page. This file defines a standalone function rather than registering a Playwright Test case. |
+| `tests/04_BCP_Browser_Context_Page/09_TC_TTA_Cart_FullHD_iPhone.spec.ts` | Custom desktop context settings and an iPhone-style mobile context. |
+| `tests/05_Locator_Commands/10_TC_Navigate.spec.ts` | Navigation options including timeout, `waitUntil`, and `referer`. |
 
-The `.spec.ts` files are Playwright Test tests. The `.ts` files without `.spec` are standalone learning examples and are not picked up by `npx playwright test` by default.
+The standalone `.ts` examples are not discovered as tests by `npx playwright test`. The `.spec.ts` files are discovered by Playwright Test; the browser-context example noted above does not currently register a test case.
