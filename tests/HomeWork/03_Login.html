@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #eef2f7;
+    --card: #ffffff;
+    --ink: #17202c;
+    --muted: #5b6776;
+    --line: #c5cedb;
+    --accent: #2753d7;
+    --accent-ink: #ffffff;
+    --error: #b42d24;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1620;
+      --card: #172230;
+      --ink: #eaf0f7;
+      --muted: #9aa8ba;
+      --line: #33445a;
+      --accent: #6d92ff;
+      --accent-ink: #0b1220;
+      --error: #ff8d84;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .card {
+    width: 100%;
+    max-width: 400px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 36px 32px;
+  }
+  h1 { margin: 0 0 6px; font-size: 1.6rem; font-weight: 700; letter-spacing: -0.01em; }
+  .sub { margin: 0 0 28px; color: var(--muted); font-size: 0.95rem; }
+  .field { margin-bottom: 18px; }
+  label { display: block; margin-bottom: 6px; font-size: 0.9rem; font-weight: 500; }
+  input[type="email"], input[type="password"], input[type="text"] {
+    width: 100%;
+    padding: 11px 12px;
+    font: inherit;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  input:focus-visible, button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .pw { position: relative; }
+  .pw input { padding-right: 64px; }
+  .toggle {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    padding: 6px 8px; font: inherit; font-size: 0.85rem; font-weight: 500;
+    color: var(--accent); background: none; border: 0; border-radius: 6px; cursor: pointer;
+  }
+  .invalid { border-color: var(--error) !important; }
+  .error { margin: 6px 0 0; color: var(--error); font-size: 0.85rem; }
+  .remember { display: flex; align-items: center; gap: 8px; margin: 4px 0 24px; font-size: 0.9rem; }
+  .remember input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+  .remember label { margin: 0; font-weight: 400; cursor: pointer; }
+  .submit {
+    width: 100%; padding: 12px; font: inherit; font-weight: 700;
+    color: var(--accent-ink); background: var(--accent);
+    border: 0; border-radius: 8px; cursor: pointer;
+  }
+  .submit:hover { filter: brightness(1.08); }
+  .status { margin: 16px 0 0; min-height: 1.2em; font-size: 0.9rem; color: var(--muted); }
+</style>
+</head>
+<body>
+  <main class="card">
+    <h1>Sign in</h1>
+    <p class="sub">Enter your email and password to continue.</p>
+
+    <form id="login" novalidate>
+      <div class="field">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" autocomplete="email" placeholder="name@example.com" required>
+        <p class="error" id="email-error" hidden></p>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="pw">
+          <input type="password" id="password" name="password" autocomplete="current-password" required>
+          <button type="button" class="toggle" id="toggle" aria-controls="password">Show</button>
+        </div>
+        <p class="error" id="password-error" hidden></p>
+      </div>
+
+      <div class="remember">
+        <input type="checkbox" id="remember" name="remember">
+        <label for="remember">Remember me</label>
+      </div>
+
+      <button type="submit" class="submit">Sign in</button>
+      <p class="status" id="status" role="status"></p>
+    </form>
+  </main>
+
+  <script>
+    const form = document.getElementById('login');
+    const email = document.getElementById('email');
+    const password = document.getElementById('password');
+    const remember = document.getElementById('remember');
+    const status = document.getElementById('status');
+
+    // Restore a remembered email, if there is one
+    try {
+      const saved = localStorage.getItem('rememberedEmail');
+      if (saved) { email.value = saved; remember.checked = true; }
+    } catch (e) { /* storage unavailable */ }
+
+    document.getElementById('toggle').addEventListener('click', (e) => {
+      const show = password.type === 'password';
+      password.type = show ? 'text' : 'password';
+      e.target.textContent = show ? 'Hide' : 'Show';
+    });
+
+    function setError(input, id, message) {
+      const el = document.getElementById(id);
+      el.hidden = !message;
+      el.textContent = message || '';
+      input.classList.toggle('invalid', !!message);
+      input.setAttribute('aria-invalid', message ? 'true' : 'false');
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      status.textContent = '';
+
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
+      setError(email, 'email-error', emailOk ? '' : 'Enter a valid email address, like name@example.com.');
+      setError(password, 'password-error', password.value ? '' : 'Enter your password.');
+      if (!emailOk || !password.value) return;
+
+      try {
+        if (remember.checked) localStorage.setItem('rememberedEmail', email.value.trim());
+        else localStorage.removeItem('rememberedEmail');
+      } catch (err) { /* storage unavailable */ }
+
+      // Replace this with a real request to your sign-in endpoint
+      status.textContent = 'Signed in as ' + email.value.trim() + '.';
+    });
+  </script>
+</body>
+</html>
