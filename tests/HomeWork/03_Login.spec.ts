@@ -20,5 +20,6 @@ test('Login with valid credentials', async ({ page }) => {
   await expect(loginButton).toBeEnabled();
   await loginButton.click();
 
+
   // Add an assertion for what the page does after login (see below)
 });

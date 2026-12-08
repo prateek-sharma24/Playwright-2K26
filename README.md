@@ -49,5 +49,7 @@ npx playwright show-report
 | `tests/04_BCP_Browser_Context_Page/08_BCP_Example.spec.ts` | Launching Chromium and creating a browser context and page. This file defines a standalone function rather than registering a Playwright Test case. |
 | `tests/04_BCP_Browser_Context_Page/09_TC_TTA_Cart_FullHD_iPhone.spec.ts` | Custom desktop context settings and an iPhone-style mobile context. |
 | `tests/05_Locator_Commands/10_TC_Navigate.spec.ts` | Navigation options including timeout, `waitUntil`, and `referer`. |
+| `tests/HomeWork/03_Login.spec.ts` | Fills and submits the Testing Academy login form; a post-login assertion is still pending. |
+| `tests/HomeWork/04_Katlon.spec.ts` | Logs in to the Katalon Cura demo and verifies the appointment-page redirect. |
 
 The standalone `.ts` examples are not discovered as tests by `npx playwright test`. The `.spec.ts` files are discovered by Playwright Test; the browser-context example noted above does not currently register a test case.
