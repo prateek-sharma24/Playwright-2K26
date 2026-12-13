@@ -1,41 +1,95 @@
 # Playwright 2K26
 
-A learning project for practicing browser automation with Playwright and TypeScript. The examples cover basic tests, test annotations, browser contexts, codegen-style interactions, and locator/navigation options.
+A TypeScript practice project for Playwright Test. Start with the TTACart example to see how a test finds a form, submits a locked-out demo user, checks the alert, and records each step.
 
-## Setup
+## Quick start
 
-Requirements: Node.js and npm.
+Install Node.js LTS and npm. Run these commands from the repository root in PowerShell. The first test needs no private credentials.
 
-```bash
-npm install
+~~~powershell
+npm ci
 npx playwright install chromium
-```
+npx playwright test tests/08_CustomReporter/17_TTACart_CustomReporter.spec.ts --project=chromium
+Start-Process .\tta-report\index.html
+~~~
 
-## Running tests
+The examples visit live sites and require network access. The lockfile pins the installed versions of Playwright Test, Node types, dotenv, and the Allure tools.
 
-Playwright is configured in `playwright.config.ts` to discover tests under `tests/`. The configured project uses Chromium with a desktop Chrome device profile, runs tests in parallel, and generates an HTML report. Browsers run headless by default.
+## Choose a browser and test
 
-```bash
-# Run discovered tests
-npx playwright test
+[playwright.config.ts](playwright.config.ts) defines three projects. Browsers run headless unless you add `--headed`. Install Microsoft Edge or Google Chrome locally before selecting their branded channels.
 
-# Run a specific test file
-npx playwright test tests/01_Playwright_Basics/01_example.spec.ts
-npx playwright test tests/05_Locator_Commands/10_TC_Navigate.spec.ts
+| Project | Browser |
+| --- | --- |
+| `chromium` | Playwright Chromium with the Desktop Chrome profile |
+| `Microsoft Edge` | Desktop Edge on the `msedge` channel |
+| `Google Chrome` | Desktop Chrome on the `chrome` channel |
 
-# Show the browser
-npx playwright test --headed
+~~~powershell
+# Inspect discovery without opening browsers or replacing the latest TTA report
+npx playwright test --list --reporter=list
 
-# List discovered tests without running them
-npx playwright test --list
+# Run one test in a visible Edge window
+npx playwright test tests/06_Playwright_Locators/15_PW_TTA_Cart.spec.ts --project="Microsoft Edge" --headed
 
-# Open the HTML report after a run
-npx playwright show-report
-```
+# Filter the locator exercises by tag in Chrome
+npx playwright test tests/06_Playwright_Locators --project="Google Chrome" --grep "@epic"
 
-**Focused-test note:** `tests/02_Test_Anotations/06_TTA_Anotations.spec.ts` currently contains `test.only(...)`. This intentionally focuses execution on that test, so other tests are skipped when running the suite. Remove `.only` (use `test(...)`) to run the full suite. CI is configured to fail if a `.only` remains.
+# Record interactions for a new exercise
+npx playwright codegen https://app.thetestingacademy.com/playwright/ttacart/
+~~~
 
-## Examples
+**Before running the full suite** replace the active `test.only` in [the annotations exercise](tests/02_Test_Anotations/06_TTA_Anotations.spec.ts) with `test` and prepare the Wingify session below. Otherwise the focused example limits local runs and fails CI discovery. Selecting a specific file outside that exercise avoids the focus. Run `npx playwright test` to target all configured projects. Local runs use fully parallel execution and zero retries.
+
+Examples 13 and 16 call `page.pause()` in headed mode. Select **Resume** in Playwright Inspector to finish. The [VS Code launch profile](.vscode/launch.json) opens Chrome at `http://localhost:8080` and expects an existing local server.
+
+## Save and reuse a Wingify session
+
+1. On first setup, copy the template with `Copy-Item util/.env-sample util/.env`. Keep an existing `util/.env` if already configured.
+2. Set `VWO_USER` and `VWO_PASSWORD` in that local file for an authorized account. Check that the account ID in example 16 matches the dashboard you can access.
+3. Run the helper, then run the spec from the same project root.
+
+~~~powershell
+npx tsx tests/07_Session_Storage/SessionStorage.ts
+npx playwright test tests/07_Session_Storage/16_TestWingifyLogin.spec.ts --project="Microsoft Edge" --headed
+~~~
+
+`npx` may prompt to download `tsx` on first use. The helper loads `util/.env` with dotenv, signs in using headless Chromium, waits for the dashboard or home URL, and writes Playwright storage state to `user-session.json`. The spec loads that file into a fresh context and checks the dashboard URL. If redirected to login, regenerate the state before retrying. The helper is a separate step.
+
+Keep credentials, session state, traces, screenshots, and videos private. They may contain account data. The [.gitignore](.gitignore) excludes these local outputs. Only the blank environment template belongs in Git.
+
+## Reports and debugging
+
+Each normal test run uses [CustomReporter.ts](util/CustomReporter.ts) and `allure-playwright`. Screenshots, video, and tracing are enabled even for passing tests. A CLI flag such as `--reporter=list` replaces the configured reporters for that run.
+
+| Output | What to open |
+| --- | --- |
+| `tta-report/index.html` | Latest TTA report with test results, steps, and attachments |
+| `tta-report/history.html` | Previous runs, saved as `report_YYYYMMDD_HHMMSS.html` |
+| `tta-report/screenshots/` | PNG captures, including five step screenshots in example 17 |
+| `tta-report/videos/` | WebM recordings |
+| `tta-report/traces/` | ZIP archives for Playwright Trace Viewer |
+| `test-results/` | Raw Playwright outputs, normally cleared on the next run |
+| `allure-results/` | Raw results for the Allure CLI |
+
+The custom reporter creates all three attachment folders when it starts and copies available files into them. Keep the relative folder structure when moving a report. To review the most recent trace in PowerShell, run the following and open the printed local address if needed. Stop the server with Ctrl+C.
+
+~~~powershell
+$trace = Get-ChildItem .\tta-report\traces\*.zip | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+npx playwright show-trace "$($trace.FullName)" --host 127.0.0.1 --port 9337
+~~~
+
+To build and view Allure reports, install Java and set `JAVA_HOME` first.
+
+~~~powershell
+npx allure generate allure-results --clean -o allure-report
+npx allure open allure-report
+~~~
+
+For Playwright's built-in HTML report, run a test with `--reporter=html`, then use `npx playwright show-report`. This is a separate report from TTA and Allure.
+
+## Exercise guide
+
 
 | File | Concepts |
 | --- | --- |
@@ -49,7 +103,22 @@ npx playwright show-report
 | `tests/04_BCP_Browser_Context_Page/08_BCP_Example.spec.ts` | Launching Chromium and creating a browser context and page. This file defines a standalone function rather than registering a Playwright Test case. |
 | `tests/04_BCP_Browser_Context_Page/09_TC_TTA_Cart_FullHD_iPhone.spec.ts` | Custom desktop context settings and an iPhone-style mobile context. |
 | `tests/05_Locator_Commands/10_TC_Navigate.spec.ts` | Navigation options including timeout, `waitUntil`, and `referer`. |
-| `tests/HomeWork/03_Login.spec.ts` | Fills and submits the Testing Academy login form; a post-login assertion is still pending. |
-| `tests/HomeWork/04_Katlon.spec.ts` | Logs in to the Katalon Cura demo and verifies the appointment-page redirect. |
+| `tests/05_Locator_Commands/11_Project_VWO.spec.ts` | Submit the VWO login form and log the notification text. |
+| `tests/05_Locator_Commands/12_Project2_VWO_FreeTrial.spec.ts` | Use XPath and CSS to check invalid email feedback on Wingify. See the [XPath reference](tests/05_Locator_Commands/xpath_practice.png). |
+| `tests/06_Playwright_Locators/13_PW_locators_Wingify.spec.ts` | Find login controls by role and inspect the form before submission. The error locator has no active assertion. |
+| `tests/06_Playwright_Locators/14_PW_Locators_CURA.spec.ts` | Use labels and roles to log in and verify the appointment heading. |
+| `tests/06_Playwright_Locators/15_PW_TTA_Cart.spec.ts` | Verify the exact locked-out user alert in TTACart. |
+| `tests/07_Session_Storage/SessionStorage.ts` | Save authenticated browser state for reuse. |
+| `tests/07_Session_Storage/16_TestWingifyLogin.spec.ts` | Load saved state and check the dashboard URL. |
+| `tests/08_CustomReporter/17_TTACart_CustomReporter.ts` | Earlier reporting exercise with an explicit username step. Default test discovery skips this filename. |
+| `tests/08_CustomReporter/17_TTACart_CustomReporter.spec.ts` | Attach a screenshot in each step's finally block, including on assertion failure. |
+| `tests/HomeWork/01_Codegen.spec.ts` | Replay recorded TTACart login and header interactions. |
+| `tests/HomeWork/02_Free_Trial.spec.ts` | Check the business-domain validation message. |
+| `tests/HomeWork/03_Login.spec.ts` | Verify input values and submit the login form. A post-login assertion is still pending. |
+| `tests/HomeWork/04_Katlon.spec.ts` | Verify the CURA appointment URL and heading after login. |
 
-The standalone `.ts` examples are not discovered as tests by `npx playwright test`. The `.spec.ts` files are discovered by Playwright Test; the browser-context example noted above does not currently register a test case.
+Run standalone examples 02 and 03 directly with `npx tsx` followed by the file path. Example 08 defines a function without invoking it or registering a test. Use the `.spec.ts` version of example 17 for Playwright Test.
+
+## Continuous integration
+
+[GitHub Actions](.github/workflows/playwright.yml) runs on pushes and pull requests to `main` and `master`. It installs dependencies and browsers on Ubuntu and runs Playwright with one worker, two retries, and focused tests forbidden. The workflow currently uploads `playwright-report/` for 30 days. It does not prepare a Wingify session or upload the default TTA and Allure outputs.
