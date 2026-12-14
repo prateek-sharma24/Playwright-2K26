@@ -43,6 +43,17 @@ npx playwright codegen https://app.thetestingacademy.com/playwright/ttacart/
 
 Examples 13 and 16 call `page.pause()` in headed mode. Select **Resume** in Playwright Inspector to finish. The [VS Code launch profile](.vscode/launch.json) opens Chrome at `http://localhost:8080` and expects an existing local server.
 
+## Run BrowserStack Demo checkout
+
+The [checkout test](tests/HomeWork/05_BrowserStack.spec.ts) signs in with the demo site's built-in account, adds an iPhone 12 to the cart, submits shipping details, and checks that the iPhone 12 heading is visible.
+
+~~~powershell
+npx playwright test tests/HomeWork/05_BrowserStack.spec.ts --headed --project="Google Chrome" --project="Microsoft Edge"
+Start-Process .\tta-report\index.html
+~~~
+
+Each run creates a timestamped TTA report. If you rerun the test, reopen `index.html` to see the latest result. A timestamped report open in another tab still shows the earlier run.
+
 ## Save and reuse a Wingify session
 
 1. On first setup, copy the template with `Copy-Item util/.env-sample util/.env`. Keep an existing `util/.env` if already configured.
@@ -116,6 +127,7 @@ For Playwright's built-in HTML report, run a test with `--reporter=html`, then u
 | `tests/HomeWork/02_Free_Trial.spec.ts` | Check the business-domain validation message. |
 | `tests/HomeWork/03_Login.spec.ts` | Verify input values and submit the login form. A post-login assertion is still pending. |
 | `tests/HomeWork/04_Katlon.spec.ts` | Verify the CURA appointment URL and heading after login. |
+| `tests/HomeWork/05_BrowserStack.spec.ts` | [Run BrowserStack Demo checkout](#run-browserstack-demo-checkout) using exact text, label, and role locators. |
 
 Run standalone examples 02 and 03 directly with `npx tsx` followed by the file path. Example 08 defines a function without invoking it or registering a test. Use the `.spec.ts` version of example 17 for Playwright Test.
 

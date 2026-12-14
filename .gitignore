@@ -2,6 +2,7 @@
 # Playwright
 node_modules/
 /test-results/
+/test-results-retry-*/
 /playwright-report/
 /allure-results/
 /allure-report/
