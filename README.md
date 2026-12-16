@@ -27,7 +27,7 @@ The examples visit live sites and require network access. The lockfile pins the 
 
 ~~~powershell
 # Inspect discovery without opening browsers or replacing the latest TTA report
-npx playwright test --list --reporter=list
+npx playwright test --list
 
 # Run one test in a visible Edge window
 npx playwright test tests/06_Playwright_Locators/15_PW_TTA_Cart.spec.ts --project="Microsoft Edge" --headed
@@ -42,6 +42,17 @@ npx playwright codegen https://app.thetestingacademy.com/playwright/ttacart/
 **Before running the full suite** replace the active `test.only` in [the annotations exercise](tests/02_Test_Anotations/06_TTA_Anotations.spec.ts) with `test` and prepare the Wingify session below. Otherwise the focused example limits local runs and fails CI discovery. Selecting a specific file outside that exercise avoids the focus. Run `npx playwright test` to target all configured projects. Local runs use fully parallel execution and zero retries.
 
 Examples 13 and 16 call `page.pause()` in headed mode. Select **Resume** in Playwright Inspector to finish. The [VS Code launch profile](.vscode/launch.json) opens Chrome at `http://localhost:8080` and expects an existing local server.
+
+## Explore link collections and web tables
+
+Run examples 18–21 in Edge and open the report from that run.
+
+~~~powershell
+npx playwright test tests/09_Multiple_Element_Filters tests/10_WebTable --project="Microsoft Edge" --headed
+Start-Process .\tta-report\index.html
+~~~
+
+To run only the table exercise, use `npx playwright test tests/10_WebTable/21_WebTable.spec.ts --project="Microsoft Edge" --headed`. The nested loops build an XPath for each cell. When a cell contains Helen Bennett, the test reads the next cell and logs the country. It does not assert that the name was found or that the country is UK.
 
 ## Run BrowserStack Demo checkout
 
@@ -70,6 +81,8 @@ npx playwright test tests/07_Session_Storage/16_TestWingifyLogin.spec.ts --proje
 Keep credentials, session state, traces, screenshots, and videos private. They may contain account data. The [.gitignore](.gitignore) excludes these local outputs. Only the blank environment template belongs in Git.
 
 ## Reports and debugging
+
+The configuration selects the list reporter automatically for `--list`. You can inspect test discovery without generating Allure results or replacing the latest TTA report.
 
 Each normal test run uses [CustomReporter.ts](util/CustomReporter.ts) and `allure-playwright`. Screenshots, video, and tracing are enabled even for passing tests. A CLI flag such as `--reporter=list` replaces the configured reporters for that run.
 
@@ -123,6 +136,10 @@ For Playwright's built-in HTML report, run a test with `--reporter=html`, then u
 | `tests/07_Session_Storage/16_TestWingifyLogin.spec.ts` | Load saved state and check the dashboard URL. |
 | `tests/08_CustomReporter/17_TTACart_CustomReporter.ts` | Earlier reporting exercise with an explicit username step. Default test discovery skips this filename. |
 | `tests/08_CustomReporter/17_TTACart_CustomReporter.spec.ts` | Attach a screenshot in each step's finally block, including on assertion failure. |
+| `tests/09_Multiple_Element_Filters/18_ME.spec.ts` | Collect link text with `allInnerTexts()`, click Forgotten Password, and inspect link destinations. |
+| `tests/09_Multiple_Element_Filters/19_ME_footer.spec.ts` | Count footer links and iterate over the locators returned by `all()`. |
+| `tests/09_Multiple_Element_Filters/20_ME_fiter.spec.ts` | Narrow a link collection with `filter({ hasText })` for Forgotten Password and Order History. |
+| `tests/10_WebTable/21_WebTable.spec.ts` | Count rows and columns, build dynamic XPath expressions, and read a country with `following-sibling::td`. |
 | `tests/HomeWork/01_Codegen.spec.ts` | Replay recorded TTACart login and header interactions. |
 | `tests/HomeWork/02_Free_Trial.spec.ts` | Check the business-domain validation message. |
 | `tests/HomeWork/03_Login.spec.ts` | Verify input values and submit the login form. A post-login assertion is still pending. |
