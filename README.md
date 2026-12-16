@@ -45,14 +45,24 @@ Examples 13 and 16 call `page.pause()` in headed mode. Select **Resume** in Play
 
 ## Explore link collections and web tables
 
-Run examples 18–21 in Edge and open the report from that run.
+Run examples 18–22 in Edge and open the report from that run.
 
 ~~~powershell
 npx playwright test tests/09_Multiple_Element_Filters tests/10_WebTable --project="Microsoft Edge" --headed
 Start-Process .\tta-report\index.html
 ~~~
 
-To run only the table exercise, use `npx playwright test tests/10_WebTable/21_WebTable.spec.ts --project="Microsoft Edge" --headed`. The nested loops build an XPath for each cell. When a cell contains Helen Bennett, the test reads the next cell and logs the country. It does not assert that the name was found or that the country is UK.
+Both WebTable exercises look up Helen Bennett in the customer table.
+
+- **Example 21** builds an XPath for each cell in nested loops. It logs the country when it finds the name. It can pass even if the name is missing.
+- **Example 22** uses `filter({ hasText: 'Helen Bennett' })` to find the row. Since Playwright indexes start at zero, `nth(2)` selects the third cell. The test logs the country and checks that the cell contains exactly `UK` with `toHaveText('UK')`.
+
+Run either exercise separately in headed Edge.
+
+~~~powershell
+npx playwright test tests/10_WebTable/21_WebTable.spec.ts --project="Microsoft Edge" --headed
+npx playwright test tests/10_WebTable/22_WT_PW_Filter.spec.ts --project="Microsoft Edge" --headed
+~~~
 
 ## Run BrowserStack Demo checkout
 
@@ -140,6 +150,7 @@ For Playwright's built-in HTML report, run a test with `--reporter=html`, then u
 | `tests/09_Multiple_Element_Filters/19_ME_footer.spec.ts` | Count footer links and iterate over the locators returned by `all()`. |
 | `tests/09_Multiple_Element_Filters/20_ME_fiter.spec.ts` | Narrow a link collection with `filter({ hasText })` for Forgotten Password and Order History. |
 | `tests/10_WebTable/21_WebTable.spec.ts` | Count rows and columns, build dynamic XPath expressions, and read a country with `following-sibling::td`. |
+| [`tests/10_WebTable/22_WT_PW_Filter.spec.ts`](tests/10_WebTable/22_WT_PW_Filter.spec.ts) | Filter customer rows by name and verify Helen Bennett's country with `toHaveText('UK')`. |
 | `tests/HomeWork/01_Codegen.spec.ts` | Replay recorded TTACart login and header interactions. |
 | `tests/HomeWork/02_Free_Trial.spec.ts` | Check the business-domain validation message. |
 | `tests/HomeWork/03_Login.spec.ts` | Verify input values and submit the login form. A post-login assertion is still pending. |
