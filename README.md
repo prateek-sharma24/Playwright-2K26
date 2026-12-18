@@ -52,7 +52,7 @@ npx playwright test tests/09_Multiple_Element_Filters tests/10_WebTable --projec
 Start-Process .\tta-report\index.html
 ~~~
 
-Both WebTable exercises look up Helen Bennett in the customer table.
+The two exercises in `tests/10_WebTable` look up Helen Bennett in the customer table.
 
 - **Example 21** builds an XPath for each cell in nested loops. It logs the country when it finds the name. It can pass even if the name is missing.
 - **Example 22** uses `filter({ hasText: 'Helen Bennett' })` to find the row. Since Playwright indexes start at zero, `nth(2)` selects the third cell. The test logs the country and checks that the cell contains exactly `UK` with `toHaveText('UK')`.
@@ -63,6 +63,17 @@ Run either exercise separately in headed Edge.
 npx playwright test tests/10_WebTable/21_WebTable.spec.ts --project="Microsoft Edge" --headed
 npx playwright test tests/10_WebTable/22_WT_PW_Filter.spec.ts --project="Microsoft Edge" --headed
 ~~~
+
+### Run the employee table homework
+
+Run both tests in Chromium, Edge, and Chrome, then open the combined TTA report.
+
+~~~powershell
+npx playwright test tests/HomeWork/06_WebTable_1.spec.ts tests/HomeWork/07_WebTable_2.spec.ts
+Start-Process .\tta-report\index.html
+~~~
+
+The checkbox test selects the fifth row by position. The pagination test finds Luca Greco by name on page 2 and logs his role and email without asserting their values.
 
 ## Run BrowserStack Demo checkout
 
@@ -156,6 +167,8 @@ For Playwright's built-in HTML report, run a test with `--reporter=html`, then u
 | `tests/HomeWork/03_Login.spec.ts` | Verify input values and submit the login form. A post-login assertion is still pending. |
 | `tests/HomeWork/04_Katlon.spec.ts` | Verify the CURA appointment URL and heading after login. |
 | `tests/HomeWork/05_BrowserStack.spec.ts` | [Run BrowserStack Demo checkout](#run-browserstack-demo-checkout) using exact text, label, and role locators. |
+| [`tests/HomeWork/06_WebTable_1.spec.ts`](tests/HomeWork/06_WebTable_1.spec.ts) | Select the fifth employee's checkbox and verify it with `toBeChecked()`. |
+| [`tests/HomeWork/07_WebTable_2.spec.ts`](tests/HomeWork/07_WebTable_2.spec.ts) | Navigate to page 2 with `getByTestId()` and read the role and email cells using `data-col` selectors. |
 
 Run standalone examples 02 and 03 directly with `npx tsx` followed by the file path. Example 08 defines a function without invoking it or registering a test. Use the `.spec.ts` version of example 17 for Playwright Test.
 
