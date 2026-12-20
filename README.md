@@ -75,6 +75,16 @@ Start-Process .\tta-report\index.html
 
 The checkbox test selects the fifth row by position. The pagination test finds Luca Greco by name on page 2 and logs his role and email without asserting their values.
 
+## Run the OrangeHRM admin test
+
+The [OrangeHRM test](tests/HomeWork/08_Orange_HRM.spec.ts) creates an enabled admin account on the shared demo site. It checks the role and status in the matching user row, then signs in through a separate browser session and verifies that the dashboard opens.
+
+~~~powershell
+npx playwright test tests/HomeWork/08_Orange_HRM.spec.ts --project=chromium
+~~~
+
+Each run generates a unique `qa_user_` username. Once the matching row is visible, the test attempts to delete that account in a `finally` block, even if sign-in fails. If the run stops between saving the account and finding its row, the account may remain on the demo site.
+
 ## Run BrowserStack Demo checkout
 
 The [checkout test](tests/HomeWork/05_BrowserStack.spec.ts) signs in with the demo site's built-in account, adds an iPhone 12 to the cart, submits shipping details, and checks that the iPhone 12 heading is visible.
@@ -169,6 +179,7 @@ For Playwright's built-in HTML report, run a test with `--reporter=html`, then u
 | `tests/HomeWork/05_BrowserStack.spec.ts` | [Run BrowserStack Demo checkout](#run-browserstack-demo-checkout) using exact text, label, and role locators. |
 | [`tests/HomeWork/06_WebTable_1.spec.ts`](tests/HomeWork/06_WebTable_1.spec.ts) | Select the fifth employee's checkbox and verify it with `toBeChecked()`. |
 | [`tests/HomeWork/07_WebTable_2.spec.ts`](tests/HomeWork/07_WebTable_2.spec.ts) | Navigate to page 2 with `getByTestId()` and read the role and email cells using `data-col` selectors. |
+| [`tests/HomeWork/08_Orange_HRM.spec.ts`](tests/HomeWork/08_Orange_HRM.spec.ts) | [Run the OrangeHRM admin test](#run-the-orangehrm-admin-test) to practice autocomplete, row filtering, isolated sign-in, and account cleanup. |
 
 Run standalone examples 02 and 03 directly with `npx tsx` followed by the file path. Example 08 defines a function without invoking it or registering a test. Use the `.spec.ts` version of example 17 for Playwright Test.
 
