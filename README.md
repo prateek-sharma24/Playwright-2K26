@@ -75,6 +75,17 @@ Start-Process .\tta-report\index.html
 
 The checkbox test selects the fifth row by position. The pagination test finds Luca Greco by name on page 2 and logs his role and email without asserting their values.
 
+## Run the dropdown exercises
+
+Run all three exercises in Chromium, Microsoft Edge, and Google Chrome, or run only Level 2 in Edge.
+
+~~~powershell
+npx playwright test tests/11_Web_Select_DropDown --headed --workers=3
+npx playwright test tests/11_Web_Select_DropDown/29_L2_Dropdown.spec.ts --project="Microsoft Edge" --headed
+~~~
+
+Example 27 uses `selectOption()` on a native `<select>`. Examples 28 and 29 open custom menus and click options. In Level 2, the test closes the multi-select with Escape before checking both chips. It then types `del` and waits for the exact Delhi option to appear.
+
 ## Run the OrangeHRM admin test
 
 The [OrangeHRM test](tests/HomeWork/08_Orange_HRM.spec.ts) creates an enabled admin account on the shared demo site. It checks the role and status in the matching user row, then signs in through a separate browser session and verifies that the dashboard opens.
@@ -172,6 +183,9 @@ For Playwright's built-in HTML report, run a test with `--reporter=html`, then u
 | `tests/09_Multiple_Element_Filters/20_ME_fiter.spec.ts` | Narrow a link collection with `filter({ hasText })` for Forgotten Password and Order History. |
 | `tests/10_WebTable/21_WebTable.spec.ts` | Count rows and columns, build dynamic XPath expressions, and read a country with `following-sibling::td`. |
 | [`tests/10_WebTable/22_WT_PW_Filter.spec.ts`](tests/10_WebTable/22_WT_PW_Filter.spec.ts) | Filter customer rows by name and verify Helen Bennett's country with `toHaveText('UK')`. |
+| [27_Drop_Down.spec.ts](tests/11_Web_Select_DropDown/27_Drop_Down.spec.ts) | Select Option 2 by label and verify the value is `2`. |
+| [28_L1_DropDown.spec.ts](tests/11_Web_Select_DropDown/28_L1_DropDown.spec.ts) | Verify JavaScript and Mid-level (4-6 years) in the two dropdowns. |
+| [29_L2_Dropdown.spec.ts](tests/11_Web_Select_DropDown/29_L2_Dropdown.spec.ts) | Verify Cypress, the Pytest and JUnit chips, and the asynchronous Delhi selection. |
 | `tests/HomeWork/01_Codegen.spec.ts` | Replay recorded TTACart login and header interactions. |
 | `tests/HomeWork/02_Free_Trial.spec.ts` | Check the business-domain validation message. |
 | `tests/HomeWork/03_Login.spec.ts` | Verify input values and submit the login form. A post-login assertion is still pending. |
