@@ -86,6 +86,19 @@ npx playwright test tests/11_Web_Select_DropDown/29_L2_Dropdown.spec.ts --projec
 
 Example 27 uses `selectOption()` on a native `<select>`. Examples 28 and 29 open custom menus and click options. In Level 2, the test closes the multi-select with Escape before checking both chips. It then types `del` and waits for the exact Delhi option to appear.
 
+## Run the JavaScript alert tests
+
+These tests use [The Internet's JavaScript Alerts page](https://the-internet.herokuapp.com/javascript_alerts). Each test registers a one-time `dialog` listener before clicking the button, accepts the dialog, and checks the text in `#result`.
+
+Run all three tests in Chromium, Microsoft Edge, and Google Chrome for nine executions. The second command runs just the prompt test in Chromium.
+
+~~~powershell
+npx playwright test tests/13_JS_Alerts --headed --workers=3 --output=test-results/js-alerts
+npx playwright test tests/13_JS_Alerts/35_PromptAlertJs.spec.ts --project=chromium --headed
+~~~
+
+Open `tta-report/index.html` after the run to review the latest results. Use `tta-report/history.html` to compare earlier runs. See [Reports and debugging](#reports-and-debugging) for screenshots, videos, and traces.
+
 ## Run the OrangeHRM admin test
 
 The [OrangeHRM test](tests/HomeWork/08_Orange_HRM.spec.ts) creates an enabled admin account on the shared demo site. It checks the role and status in the matching user row, then signs in through a separate browser session and verifies that the dashboard opens.
@@ -186,6 +199,9 @@ For Playwright's built-in HTML report, run a test with `--reporter=html`, then u
 | [27_Drop_Down.spec.ts](tests/11_Web_Select_DropDown/27_Drop_Down.spec.ts) | Select Option 2 by label and verify the value is `2`. |
 | [28_L1_DropDown.spec.ts](tests/11_Web_Select_DropDown/28_L1_DropDown.spec.ts) | Verify JavaScript and Mid-level (4-6 years) in the two dropdowns. |
 | [29_L2_Dropdown.spec.ts](tests/11_Web_Select_DropDown/29_L2_Dropdown.spec.ts) | Verify Cypress, the Pytest and JUnit chips, and the asynchronous Delhi selection. |
+| [33_Simple_AlertJS.Alerts.spec.ts](tests/13_JS_Alerts/33_Simple_AlertJS.Alerts.spec.ts) | Accept the alert and verify `You successfully clicked an alert`. |
+| [34_Confirmation_Alert_JS.spec.ts](tests/13_JS_Alerts/34_Confirmation_Alert_JS.spec.ts) | Accept the confirmation and verify `You clicked: Ok`. |
+| [35_PromptAlertJs.spec.ts](tests/13_JS_Alerts/35_PromptAlertJs.spec.ts) | Enter `Prateek` in the prompt and verify `You entered: Prateek`. |
 | `tests/HomeWork/01_Codegen.spec.ts` | Replay recorded TTACart login and header interactions. |
 | `tests/HomeWork/02_Free_Trial.spec.ts` | Check the business-domain validation message. |
 | `tests/HomeWork/03_Login.spec.ts` | Verify input values and submit the login form. A post-login assertion is still pending. |
