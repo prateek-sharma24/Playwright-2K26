@@ -35,7 +35,9 @@ export default defineConfig({
     /* Capture artifacts on every run for the custom reporter. */
     trace: 'on',
     screenshot: 'on',
-    video: 'on'
+    video: 'on',
+    headless: false,
+    viewport: {width:1920, height:1080}
   },
 
   /* Configure projects for major browsers */

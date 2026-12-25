@@ -17,7 +17,7 @@ The examples visit live sites and require network access. The lockfile pins the 
 
 ## Choose a browser and test
 
-[playwright.config.ts](playwright.config.ts) defines three projects. Browsers run headless unless you add `--headed`. Install Microsoft Edge or Google Chrome locally before selecting their branded channels.
+[playwright.config.ts](playwright.config.ts) defines three projects. Browsers open in headed mode by default. The shared viewport is 1920 × 1080, though project device settings can override it. Install Microsoft Edge or Google Chrome locally before selecting their branded channels.
 
 | Project | Browser |
 | --- | --- |
@@ -41,7 +41,7 @@ npx playwright codegen https://app.thetestingacademy.com/playwright/ttacart/
 
 **Before running the full suite** replace the active `test.only` in [the annotations exercise](tests/02_Test_Anotations/06_TTA_Anotations.spec.ts) with `test` and prepare the Wingify session below. Otherwise the focused example limits local runs and fails CI discovery. Selecting a specific file outside that exercise avoids the focus. Run `npx playwright test` to target all configured projects. Local runs use fully parallel execution and zero retries.
 
-Examples 13 and 16 call `page.pause()` in headed mode. Select **Resume** in Playwright Inspector to finish. The [VS Code launch profile](.vscode/launch.json) opens Chrome at `http://localhost:8080` and expects an existing local server.
+Examples 13, 16, and 24 call `page.pause()` in headed mode. Select **Resume** in Playwright Inspector to finish. The [VS Code launch profile](.vscode/launch.json) opens Chrome at `http://localhost:8080` and expects an existing local server.
 
 ## Explore link collections and web tables
 
@@ -75,16 +75,35 @@ Start-Process .\tta-report\index.html
 
 The checkbox test selects the fifth row by position. The pagination test finds Luca Greco by name on page 2 and logs his role and email without asserting their values.
 
+### Find an employee across pages
+
+Run example 25 to search for Luca Greco and check his email and country. Example 26 extracts the search into a helper and prints the values. Both calls currently search for Luca Greco.
+
+~~~powershell
+npx playwright test tests/10_WebTable/25_WT_Pagination.spec.ts --project=chromium
+~~~
+
 ## Run the dropdown exercises
 
 Run all three exercises in Chromium, Microsoft Edge, and Google Chrome, or run only Level 2 in Edge.
 
 ~~~powershell
 npx playwright test tests/11_Web_Select_DropDown --headed --workers=3
-npx playwright test tests/11_Web_Select_DropDown/29_L2_Dropdown.spec.ts --project="Microsoft Edge" --headed
+npx playwright test tests/11_Web_Select_DropDown/28_L2_Dropdown.spec.ts --project="Microsoft Edge" --headed
 ~~~
 
-Example 27 uses `selectOption()` on a native `<select>`. Examples 28 and 29 open custom menus and click options. In Level 2, the test closes the multi-select with Escape before checking both chips. It then types `del` and waits for the exact Delhi option to appear.
+Example 27 uses `selectOption()` on a native `<select>`. Both Level 1 and Level 2 open custom menus and click options. In Level 2, the test closes the multi-select with Escape before checking both chips. It then types `del` and waits for the exact Delhi option to appear.
+
+## Run the iframe and window tests
+
+Use the first command to run all four exercises in Chromium. The second runs just the popup test across all configured browsers.
+
+~~~powershell
+npx playwright test tests/12_iframe_Windows --project=chromium
+npx playwright test tests/12_iframe_Windows/32_Windows.spec.ts --workers=3
+~~~
+
+The nested iframe exercise uses `first().contentFrame()` to enter the first matching outer frame, then chains frame locators for the inner fields. The window test starts listening for the popup before clicking the link. After closing the child window, it uses the original `page` to check the parent heading.
 
 ## Run the JavaScript alert tests
 
@@ -101,13 +120,13 @@ Open `tta-report/index.html` after the run to review the latest results. Use `tt
 
 ## Run the OrangeHRM admin test
 
-The [OrangeHRM test](tests/HomeWork/08_Orange_HRM.spec.ts) creates an enabled admin account on the shared demo site. It checks the role and status in the matching user row, then signs in through a separate browser session and verifies that the dashboard opens.
+The [OrangeHRM test](tests/HomeWork/08_Orange_HRM.spec.ts) creates a dedicated employee and an enabled admin account on the shared demo site. It checks the role and status in the matching user row, then signs in through a separate browser session and verifies that the dashboard opens.
 
 ~~~powershell
 npx playwright test tests/HomeWork/08_Orange_HRM.spec.ts --project=chromium
 ~~~
 
-Each run generates a unique `qa_user_` username. Once the matching row is visible, the test attempts to delete that account in a `finally` block, even if sign-in fails. If the run stops between saving the account and finding its row, the account may remain on the demo site.
+Each run generates a unique `qa_user_` username. Once the matching row is visible, the test attempts to delete that account in a `finally` block, even if sign-in fails. A second cleanup block searches the PIM employee list across pages, deletes the matching employee and checks that the row disappears. An interrupted run can leave records on the demo site.
 
 ## Run BrowserStack Demo checkout
 
@@ -196,9 +215,17 @@ For Playwright's built-in HTML report, run a test with `--reporter=html`, then u
 | `tests/09_Multiple_Element_Filters/20_ME_fiter.spec.ts` | Narrow a link collection with `filter({ hasText })` for Forgotten Password and Order History. |
 | `tests/10_WebTable/21_WebTable.spec.ts` | Count rows and columns, build dynamic XPath expressions, and read a country with `following-sibling::td`. |
 | [`tests/10_WebTable/22_WT_PW_Filter.spec.ts`](tests/10_WebTable/22_WT_PW_Filter.spec.ts) | Filter customer rows by name and verify Helen Bennett's country with `toHaveText('UK')`. |
+| [23_WT.spec.ts](tests/10_WebTable/23_WT.spec.ts) | Read and print table rows from AwesomeQA. |
+| [24_WT_Checkbox.spec.ts](tests/10_WebTable/24_WT_Checkbox.spec.ts) | Click the checkbox in the Rohan.Mehta row and pause for inspection. |
+| [25_WT_Pagination.spec.ts](tests/10_WebTable/25_WT_Pagination.spec.ts) | Page through employees and verify Luca Greco's email and country. |
+| [26_WT_Pagination.spec.ts](tests/10_WebTable/26_WT_Pagination.spec.ts) | Reuse `findRowByName()` to locate a row and read cells by `data-col`. |
 | [27_Drop_Down.spec.ts](tests/11_Web_Select_DropDown/27_Drop_Down.spec.ts) | Select Option 2 by label and verify the value is `2`. |
 | [28_L1_DropDown.spec.ts](tests/11_Web_Select_DropDown/28_L1_DropDown.spec.ts) | Verify JavaScript and Mid-level (4-6 years) in the two dropdowns. |
-| [29_L2_Dropdown.spec.ts](tests/11_Web_Select_DropDown/29_L2_Dropdown.spec.ts) | Verify Cypress, the Pytest and JUnit chips, and the asynchronous Delhi selection. |
+| [28_L2_Dropdown.spec.ts](tests/11_Web_Select_DropDown/28_L2_Dropdown.spec.ts) | Verify Cypress, the Pytest and JUnit chips, and the asynchronous Delhi selection. |
+| [29_Iframe.spec.ts](tests/12_iframe_Windows/29_Iframe.spec.ts) | Submit a vehicle registration inside an iframe and print the result. |
+| [30_FrameSet.spec.ts](tests/12_iframe_Windows/30_FrameSet.spec.ts) | Read the main frame heading and list frame names and sources. |
+| [31_Nested_iframe.spec.ts](tests/12_iframe_Windows/31_Nested_iframe.spec.ts) | Fill fields across three nested frames. |
+| [32_Windows.spec.ts](tests/12_iframe_Windows/32_Windows.spec.ts) | Check the popup heading, close the popup and verify the parent heading. |
 | [33_Simple_AlertJS.Alerts.spec.ts](tests/13_JS_Alerts/33_Simple_AlertJS.Alerts.spec.ts) | Accept the alert and verify `You successfully clicked an alert`. |
 | [34_Confirmation_Alert_JS.spec.ts](tests/13_JS_Alerts/34_Confirmation_Alert_JS.spec.ts) | Accept the confirmation and verify `You clicked: Ok`. |
 | [35_PromptAlertJs.spec.ts](tests/13_JS_Alerts/35_PromptAlertJs.spec.ts) | Enter `Prateek` in the prompt and verify `You entered: Prateek`. |
